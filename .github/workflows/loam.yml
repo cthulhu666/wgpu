@@ -1,4 +1,5 @@
-# loam's own build check for this fork (not upstream's). Upstream's ci.yml does not run on push.
+# loam's own build check for this fork. Upstream's workflows run on every push here too; disable them in
+# the fork's Actions settings to save minutes.
 name: loam
 
 on:
@@ -19,5 +20,8 @@ jobs:
       - name: Install toolchain
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # The snapshot tests run spirv-as, spirv-val and spirv-cross, at the SDK version upstream's CI pins.
+      - name: Install Vulkan SDK
+        uses: ./.github/actions/install-vulkan-sdk
       - name: Test naga
         run: cargo test --locked -p naga

@@ -1,0 +1,27 @@
+# loam's own build check for this fork. Upstream's workflows run on every push here too; disable them in
+# the fork's Actions settings to save minutes.
+name: loam
+
+on:
+  push:
+    branches: ["loam/**"]
+    tags: ["loam-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  naga:
+    name: cargo test -p naga
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # rustup 1.28+ does not install the toolchain named by rust-toolchain.toml by itself.
+      - name: Install toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # The snapshot tests run spirv-as, spirv-val and spirv-cross, at the SDK version upstream's CI pins.
+      - name: Install Vulkan SDK
+        uses: ./.github/actions/install-vulkan-sdk
+      - name: Test naga
+        run: cargo test --locked -p naga
